@@ -71,7 +71,7 @@ export default function News() {
               {/* Gambar Thumbnail Kiri */}
               <div className="relative w-28 sm:w-32 aspect-[16/10] rounded-none overflow-hidden shrink-0 bg-gray-100">
                 <img
-                  src={news.image || '/images/placeholder.jpg'}
+                  src={news.image || '/images/banner.png'}
                   alt={news.title}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                 />

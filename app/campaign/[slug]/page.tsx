@@ -2,6 +2,7 @@
 
 import type { Metadata } from "next";
 import { createClient } from "@sanity/client";
+import { cache } from "react";
 import { notFound } from "next/navigation";
 
 import CampaignDetailClient from "@/components/CampaignDetailClient";
@@ -39,8 +40,7 @@ export const revalidate = 0;
 // ============================================================================
 
 const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL ||
-  "https://bdb.or.id"
+  "https://www.bdb.or.id"
 ).replace(/\/$/, "");
 
 const SITE_NAME = "BDB.or.id";
@@ -50,7 +50,7 @@ const DEFAULT_TITLE = "Program Donasi | bdb.or.id";
 const DEFAULT_DESCRIPTION =
   "Salurkan sedekah, infak, zakat, dan wakaf terbaik Anda melalui bdb.or.id.";
 
-const DEFAULT_OG_IMAGE = `${SITE_URL}/og-image.jpg`;
+const DEFAULT_OG_IMAGE = `${SITE_URL}/images/banner.png`;
 
 // ============================================================================
 // SANITY CLIENT
@@ -175,7 +175,7 @@ function buildSocialImageUrl(sourceImage?: string): string {
 // GET CAMPAIGN DATA & METADATA
 // ============================================================================
 
-async function getCampaignData(slug: string) {
+const getCampaignData = cache(async function getCampaignData(slug: string) {
   try {
     const query = `
       *[
@@ -198,8 +198,9 @@ async function getCampaignData(slug: string) {
         collectedAmount,
         targetAmount,
         endDate,
-        donors,
-        reports,
+        donors[]{name,date,amount},
+        reports[]{title,date,content},
+        active,
         "image": coalesce(
           mainImage.asset->url,
           image.asset->url,
@@ -236,9 +237,9 @@ async function getCampaignData(slug: string) {
     };
   } catch (error) {
     console.error("[CAMPAIGN DATA] Gagal mengambil data program dari Sanity:", error);
-    return null;
+    throw error;
   }
-}
+});
 
 // ============================================================================
 // GENERATE METADATA
@@ -252,17 +253,19 @@ export async function generateMetadata({
   }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const decodedSlug = decodeURIComponent(slug).trim();
+  const decodedSlug = slug.trim();
   const encodedSlug = encodeURIComponent(decodedSlug);
-  const campaignUrl = `${SITE_URL}/campaign/${encodedSlug}`;
+  let campaignUrl = `${SITE_URL}/campaign/${encodedSlug}`;
 
   const campaign = await getCampaignData(decodedSlug);
+  if (!campaign) return {title:"Program tidak ditemukan",robots:{index:false,follow:false}};
 
   let title = DEFAULT_TITLE;
   let description = DEFAULT_DESCRIPTION;
   let image = DEFAULT_OG_IMAGE;
 
   if (campaign) {
+    if(campaign.slug) campaignUrl=`${SITE_URL}/campaign/${encodeURIComponent(campaign.slug)}`;
     if (
       typeof campaign.title === "string" &&
       campaign.title.trim()
@@ -291,10 +294,10 @@ export async function generateMetadata({
       canonical: campaignUrl,
     },
     robots: {
-      index: true,
+      index: campaign.active !== false && Boolean(campaign.slug),
       follow: true,
       googleBot: {
-        index: true,
+        index: campaign.active !== false && Boolean(campaign.slug),
         follow: true,
         "max-image-preview": "large",
         "max-snippet": -1,
@@ -311,8 +314,7 @@ export async function generateMetadata({
       images: [
         {
           url: image,
-          width: 1200,
-          height: 630,
+          ...(image === DEFAULT_OG_IMAGE ? {width:1672,height:941} : image.includes("cdn.sanity.io") ? {width:1200,height:630} : {}),
           alt: title,
         },
       ],
@@ -342,7 +344,7 @@ export default async function CampaignPage({
   const { slug } = await params;
   const { ref } = await searchParams;
 
-  const decodedSlug = decodeURIComponent(slug).trim();
+  const decodedSlug = slug.trim();
   const programData = await getCampaignData(decodedSlug);
 
   if (!programData) {

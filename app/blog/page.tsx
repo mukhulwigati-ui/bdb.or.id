@@ -9,7 +9,7 @@ import { createClient } from '@sanity/client';
 // ===================================================================
 
 const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL || 'https://www.bdb.or.id'
+  'https://www.bdb.or.id'
 ).replace(/\/+$/, '');
 
 const SITE_NAME = 'BDB.OR.ID';
@@ -19,7 +19,7 @@ const SITE_NAME = 'BDB.OR.ID';
 // ===================================================================
 
 const sanityClient = createClient({
-  projectId: process.env.NEXT_PUBLIC_SANITY_PROJECT_ID || '915u7hh1',
+  projectId: process.env.NEXT_PUBLIC_SANITY_PROJECT_ID || 'ks29gg6v',
   dataset: process.env.NEXT_PUBLIC_SANITY_DATASET || 'production',
   apiVersion: '2024-01-01',
   useCdn: false,
@@ -55,10 +55,10 @@ export const metadata: Metadata = {
 
     images: [
       {
-        url: `${SITE_URL}/images/og-default.jpg`,
-        width: 1200,
-        height: 630,
-        type: 'image/jpeg',
+        url: `${SITE_URL}/images/banner.png`,
+        width: 1672,
+        height: 941,
+        type: 'image/png',
         alt: 'Blog & Berita BDB.OR.ID',
       },
     ],
@@ -72,7 +72,7 @@ export const metadata: Metadata = {
     description:
       'Baca artikel, berita, informasi, dan inspirasi terbaru dari BDB.OR.ID.',
 
-    images: [`${SITE_URL}/images/og-default.jpg`],
+    images: [`${SITE_URL}/images/banner.png`],
   },
 
   robots: {
@@ -193,7 +193,7 @@ export default async function BlogPage() {
               const imageUrl =
                 typeof post.image === 'string' && post.image
                   ? post.image
-                  : '/images/placeholder.jpg';
+                  : '/images/banner.png';
 
               return (
                 <Link

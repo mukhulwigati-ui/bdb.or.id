@@ -1,9 +1,11 @@
+import {publicMetadata} from '@/lib/site-seo';
 // app/bantuan/page.tsx
 import React from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
 export const metadata: Metadata = {
+  ...publicMetadata('/bantuan','Bantuan','Panduan penggunaan layanan Balai Dakwah Banjarnegara.'),
   title: 'Pusat Bantuan | bdb.or.id',
   description: 'Butuh bantuan terkait layanan donasi, metode pembayaran, atau informasi platform? Tim Admin bdb.or.id siap membantu kebutuhan Anda.',
   alternates: {

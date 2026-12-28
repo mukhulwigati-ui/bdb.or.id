@@ -3,6 +3,8 @@ import { type NextRequest, NextResponse } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
 
 export async function middleware(request: NextRequest) {
+  const pathname=request.nextUrl.pathname;
+  if (/^\/vercel-recovery-codes-.*\.txt$/i.test(pathname)) return new NextResponse(null,{status:404,headers:{"Cache-Control":"no-store","X-Robots-Tag":"noindex, nofollow"}});
   let supabaseResponse = NextResponse.next({
     request,
   });
@@ -12,6 +14,7 @@ export async function middleware(request: NextRequest) {
 
   // Jika env Supabase belum diisi, langsung loloskan agar tidak hang
   if (!supabaseUrl || !supabaseAnonKey) {
+    if (pathname.startsWith('/akun') || pathname.startsWith('/donasi-saya')) return NextResponse.redirect(new URL('/login',request.url));
     return supabaseResponse;
   }
 

@@ -1,3 +1,4 @@
+import {publicMetadata} from '@/lib/site-seo';
 // app/kebijakan-privasi/page.tsx
 import React from 'react';
 import type { Metadata } from 'next';
@@ -5,6 +6,7 @@ import Link from 'next/link';
 
 // 🚀 OPTIMASI SEO MASTER KEBIJAKAN PRIVASI
 export const metadata: Metadata = {
+  ...publicMetadata('/kebijakan-privasi','Kebijakan Privasi','Kebijakan privasi layanan Balai Dakwah Banjarnegara.'),
   title: 'Kebijakan Privasi | Perlindungan Data Donatur bdb.or.id',
   description: 'Kebijakan privasi resmi bdb.or.id (Balai Dakwah Banjarnegara). Pelajari bagaimana kami mengumpulkan, menggunakan, dan melindungi data pribadi serta informasi transaksi Anda secara aman.',
   keywords: ['kebijakan privasi bdb', 'balai dakwah banjarnegara', 'keamanan data donatur', 'privasi bdb.or.id', 'perlindungan data'],

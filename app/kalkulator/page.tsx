@@ -1,11 +1,9 @@
-// app/zakat/page.tsx
+// app/kalkulator/page.tsx
 import React from 'react';
 import ZakatCalculator from '@/components/ZakatCalculator';
+import {publicMetadata} from '@/lib/site-seo';
 
-export const metadata = {
-  title: 'Kalkulator Zakat Otomatis | yaibadurrohman.or.id',
-  description: 'Hitung kewajiban zakat maal, zakat penghasilan, dan zakat emas Anda secara instan dan transparan sesuai syariat bersama yaibadurrohman.or.id.',
-};
+export const metadata = publicMetadata('/kalkulator','Kalkulator Zakat Penghasilan, Maal & Emas','Perkirakan zakat penghasilan, maal dan emas berdasarkan nisab yang berlaku dan kondisi harta Anda.');
 
 export default function KalkulatorPage() {
   return (
@@ -19,7 +17,7 @@ export default function KalkulatorPage() {
           </div>
           <h1 className="text-sm font-extrabold text-gray-900 uppercase tracking-wider">Kalkulator Zakat Digital</h1>
           <p className="text-[11px] text-gray-500 leading-relaxed px-1">
-            Permudah hitung amanah kewajiban mensucikan harta Anda secara akurat hanya dalam hitungan detik.
+            Gunakan perhitungan sebagai perkiraan. Pastikan nisab yang berlaku, jenis harta, serta ketentuan haul kepada amil zakat.
           </p>
         </div>
 

@@ -1,3 +1,4 @@
+import {publicMetadata} from '@/lib/site-seo';
 // app/kontak/page.tsx
 import React from 'react';
 import type { Metadata } from 'next';
@@ -5,6 +6,7 @@ import Link from 'next/link';
 
 // 🚀 MASTER SEO METADATA
 export const metadata: Metadata = {
+  ...publicMetadata('/kontak','Kontak','Hubungi Balai Dakwah Banjarnegara untuk informasi dan bantuan.'),
   title: 'Hubungi Kami | Layanan Donatur bdb.or.id',
   description: 'Memiliki pertanyaan mengenai program infak, sedekah subuh, atau cara pembayaran QRIS? Hubungi tim admin resmi bdb.or.id (Balai Dakwah Banjarnegara) sekarang.',
   keywords: ['kontak bdb', 'balai dakwah banjarnegara', 'nomor whatsapp bdb', 'alamat bdb.or.id', 'layanan donatur'],

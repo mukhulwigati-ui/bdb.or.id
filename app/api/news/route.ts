@@ -24,11 +24,11 @@ function timeAgo(dateString: string) {
 export async function GET() {
   try {
     // 🚀 QUERY GROQ TETAP DIJAGA KUALITASNYA
-    const query = `*[_type == "news"] | order(publishedAt desc)[0..11] {
+    const query = `*[_type in ["news","post","article"] && defined(slug.current)] | order(publishedAt desc)[0..11] {
       "id": _id,
       "slug": slug.current,
       title,
-      "image": image.asset->url,
+      "image": coalesce(mainImage.asset->url,image.asset->url,banner.asset->url),
       "category": coalesce(category->title, category, "Kabar Terbaru"),
       publishedAt
     }`;
@@ -40,7 +40,7 @@ export async function GET() {
       id: item.id,
       slug: item.slug,
       title: item.title,
-      image: item.image || '/images/placeholder.jpg',
+      image: item.image || '/images/banner.png',
       category: item.category,
       publishedAt: item.publishedAt,
       timeAgo: timeAgo(item.publishedAt),

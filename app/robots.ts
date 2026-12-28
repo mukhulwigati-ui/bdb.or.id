@@ -1,0 +1,5 @@
+import type { MetadataRoute } from 'next';
+import { SITE_URL, PRIVATE_PATHS } from '@/lib/site-seo';
+export default function robots(): MetadataRoute.Robots {
+  return { rules: { userAgent: '*', allow: '/', disallow: PRIVATE_PATHS.filter(path => path !== '/login') }, sitemap: `${SITE_URL}/sitemap.xml` };
+}

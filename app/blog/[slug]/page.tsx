@@ -2,6 +2,8 @@
 
 import type { Metadata } from 'next';
 import { createClient } from '@sanity/client';
+import { cache } from 'react';
+import { notFound, permanentRedirect } from 'next/navigation';
 import BlogDetailClient from '@/components/BlogDetailClient';
 
 interface Props {
@@ -13,7 +15,7 @@ interface Props {
 // ===================================================================
 
 const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL || 'https://www.bdb.or.id'
+  'https://www.bdb.or.id'
 ).replace(/\/+$/, '');
 
 const SITE_NAME = 'BDB.OR.ID';
@@ -21,17 +23,18 @@ const SITE_NAME = 'BDB.OR.ID';
 const DEFAULT_DESCRIPTION =
   'Informasi, inspirasi, dan artikel terbaru dari BDB.OR.ID.';
 
-const FALLBACK_IMAGE = `${SITE_URL}/images/og-default.jpg`;
+const FALLBACK_IMAGE = `${SITE_URL}/images/banner.png`;
 
 // ===================================================================
 // 🧠 SANITY SERVER CLIENT
 // ===================================================================
 
 const serverClient = createClient({
-  projectId: process.env.NEXT_PUBLIC_SANITY_PROJECT_ID || '915u7hh1',
+  projectId: process.env.NEXT_PUBLIC_SANITY_PROJECT_ID || 'ks29gg6v',
   dataset: process.env.NEXT_PUBLIC_SANITY_DATASET || 'production',
   apiVersion: '2024-01-01',
   useCdn: false,
+  perspective: 'published',
   // Token dihapus untuk mencegah error "Unauthorized - Session does not match project host"
   // karena data artikel bersifat publik.
 });
@@ -124,44 +127,27 @@ function portableTextToPlainText(content: any): string {
 // 🚀 DYNAMIC METADATA
 // ===================================================================
 
+const getArticle=cache(async (slug:string)=>serverClient.fetch(`*[_type in ["news","post","article"] && lower(slug.current)==lower($slug)][0]{
+  "id":_id,title,"slug":slug.current,excerpt,publishedAt,_updatedAt,category,
+  "imageUrl":coalesce(mainImage.asset->url,image.asset->url,banner.asset->url),
+  "caption":image.caption,"alt":coalesce(mainImage.alt,image.alt,banner.alt),
+  content[]{... ,asset->{...,url}, markDefs[]{..., _type=="reference"=>{"slug":@->slug.current}}}
+}`,{slug}));
 export async function generateMetadata({
   params,
 }: Props): Promise<Metadata> {
   const { slug } = await params;
 
-  const canonicalUrl = `${SITE_URL}/blog/${encodeURIComponent(slug)}`;
+  let canonicalUrl = `${SITE_URL}/blog/${encodeURIComponent(slug)}`;
 
   let articleTitle = 'Artikel | BDB.OR.ID';
   let articleExcerpt = DEFAULT_DESCRIPTION;
   let imageUrl = FALLBACK_IMAGE;
 
   try {
-    const article = await serverClient.fetch(
-      `
-      *[
-        _type in ["news", "post", "article"] &&
-        slug.current == $slug
-      ][0]{
-        title,
-        excerpt,
-        content,
-        publishedAt,
-
-        "imageUrl": coalesce(
-          mainImage.asset->url,
-          image.asset->url,
-          banner.asset->url
-        ),
-
-        "imageAlt": coalesce(
-          mainImage.alt,
-          image.alt,
-          banner.alt
-        )
-      }
-      `,
-      { slug }
-    );
+    const article = await getArticle(slug);
+    if (!article) return {title:"Artikel tidak ditemukan",robots:{index:false,follow:false}};
+    if(article.slug) canonicalUrl=`${SITE_URL}/blog/${encodeURIComponent(article.slug)}`;
 
     if (article) {
       // =============================================================
@@ -201,7 +187,7 @@ export async function generateMetadata({
       imageUrl = getOptimizedOgImage(article.imageUrl);
     }
   } catch (error) {
-    console.error('🔥 generateMetadata Sanity error:', error);
+    throw error;
   }
 
   return {
@@ -243,11 +229,7 @@ export async function generateMetadata({
 
           secureUrl: imageUrl,
 
-          width: 1200,
-
-          height: 630,
-
-          type: 'image/jpeg',
+          ...(imageUrl === FALLBACK_IMAGE ? {width:1672,height:941,type:'image/png'} : imageUrl.includes('cdn.sanity.io') ? {width:1200,height:630,type:'image/jpeg'} : {}),
 
           alt: articleTitle,
         },
@@ -298,5 +280,9 @@ export async function generateMetadata({
 export default async function BlogPage({ params }: Props) {
   const { slug } = await params;
 
-  return <BlogDetailClient slug={slug} />;
+  const article = await getArticle(slug);
+  if (!article) notFound();
+  if(article.slug && article.slug !== slug) permanentRedirect(`/blog/${encodeURIComponent(article.slug)}`);
+  const jsonLd={"@context":"https://schema.org","@type":"Article",headline:article.title,mainEntityOfPage:`${SITE_URL}/blog/${encodeURIComponent(slug)}`,image:getOptimizedOgImage(article.imageUrl),...(article.publishedAt?{datePublished:article.publishedAt}:{}),...(article._updatedAt?{dateModified:article._updatedAt}:{}),publisher:{"@type":"Organization",name:"Balai Dakwah Banjarnegara",url:SITE_URL}};
+  return <><script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(jsonLd).replace(/</g,'\\u003c')}}/><BlogDetailClient slug={slug} initialData={{article,allNews:[],sidebarCampaigns:[]}} /></>;
 }

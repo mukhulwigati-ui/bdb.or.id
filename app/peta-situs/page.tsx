@@ -27,7 +27,7 @@ export const metadata: Metadata = {
   title: 'Peta Situs Resmi (Sitemap) | bdb.or.id',
   description: 'Indeks navigasi lengkap seluruh program donasi, zakat digital, infak kemanusiaan, wakaf, dan kabar berita pembaruan bdb.or.id (Balai Dakwah Banjarnegara).',
   alternates: {
-    canonical: 'https://bdb.or.id/peta-situs',
+    canonical: 'https://www.bdb.or.id/peta-situs',
   },
   robots: {
     index: true,
@@ -44,7 +44,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'Peta Situs Resmi (Sitemap) | bdb.or.id',
     description: 'Akses cepat seluruh struktur halaman program kebaikan dan transparansi laporan bdb.or.id.',
-    url: 'https://bdb.or.id/peta-situs',
+    url: 'https://www.bdb.or.id/peta-situs',
     siteName: 'bdb.or.id',
     locale: 'id_ID',
     type: 'website',
@@ -65,8 +65,8 @@ export default async function PetaSitusPage() {
   try {
     // Ambil data agregat langsung dari Sanity secara simultan
     const query = `{
-      "programs": *[_type == "program"] | order(_createdAt desc) { title, "slug": slug.current },
-      "news": *[_type == "news"] | order(publishedAt desc) { title, "slug": slug.current }
+      "programs": *[_type in ["program","campaign"] && active != false && defined(slug.current)] | order(_createdAt desc) { title, "slug": slug.current },
+      "news": *[_type in ["news","post","article"] && defined(slug.current)] | order(publishedAt desc) { title, "slug": slug.current }
     }`;
     
     const data = await sanityClient.fetch(query);
@@ -79,8 +79,9 @@ export default async function PetaSitusPage() {
   // Struktur Halaman Statis Inti Internal
   const halamanInti = [
     { title: 'Beranda / Halaman Utama', url: '/' },
-    { title: 'Kalkulator Zakat Otomatis', url: '/zakat' },
-    { title: 'Portal Fundraiser & Statistik', url: '/fundraiser/stats' },
+    { title: 'Kalkulator Zakat', url: '/kalkulator' },
+    { title: 'Semua Program', url: '/program' },
+    { title: 'Berita dan Artikel', url: '/blog' },
     { title: 'Tentang Kami & Legalitas', url: '/tentang-kami' },
     { title: 'Hubungi Kami (Layanan Amil)', url: '/kontak' },
   ];
@@ -112,7 +113,7 @@ export default async function PetaSitusPage() {
               {halamanInti.map((item, idx) => (
                 <li key={idx} className="border-b border-slate-100 pb-2.5 last:border-none">
                   <a href={item.url} className="hover:text-[#0d5c91] transition block font-bold leading-snug">
-                    {item.title} <span className="text-[11px] text-slate-400 font-normal block mt-0.5">{`https://bdb.or.id${item.url}`}</span>
+                    {item.title} <span className="text-[11px] text-slate-400 font-normal block mt-0.5">{`https://www.bdb.or.id${item.url}`}</span>
                   </a>
                 </li>
               ))}
@@ -129,7 +130,7 @@ export default async function PetaSitusPage() {
                 {programs.map((item, idx) => (
                   <li key={idx} className="border-b border-slate-100 pb-2.5 last:border-none">
                     <a href={`/campaign/${item.slug}`} className="hover:text-[#0d5c91] transition block font-bold leading-snug">
-                      {item.title} <span className="text-[11px] text-slate-400 font-normal block mt-0.5">{`https://bdb.or.id/campaign/${item.slug}`}</span>
+                      {item.title} <span className="text-[11px] text-slate-400 font-normal block mt-0.5">{`https://www.bdb.or.id/campaign/${item.slug}`}</span>
                     </a>
                   </li>
                 ))}
@@ -148,8 +149,8 @@ export default async function PetaSitusPage() {
               <ul className="space-y-3 text-xs sm:text-sm font-medium text-slate-800 max-h-[400px] overflow-y-auto pr-1">
                 {news.map((item, idx) => (
                   <li key={idx} className="border-b border-slate-100 pb-2.5 last:border-none">
-                    <a href={`/news/${item.slug}`} className="hover:text-[#0d5c91] transition block font-bold leading-snug">
-                      {item.title} <span className="text-[11px] text-slate-400 font-normal block mt-0.5">{`https://bdb.or.id/news/${item.slug}`}</span>
+                    <a href={`/blog/${item.slug}`} className="hover:text-[#0d5c91] transition block font-bold leading-snug">
+                      {item.title} <span className="text-[11px] text-slate-400 font-normal block mt-0.5">{`https://www.bdb.or.id/blog/${item.slug}`}</span>
                     </a>
                   </li>
                 ))}

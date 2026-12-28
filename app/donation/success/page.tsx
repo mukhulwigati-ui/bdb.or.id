@@ -11,7 +11,6 @@ function DonationSuccessContent() {
   
   // Menangkap parameter order id atau transaction id dari URL redirect/callback Casaku
   const orderId = searchParams.get('order_id') || searchParams.get('orderId') || searchParams.get('id') || searchParams.get('transactionId') || '';
-  const transactionStatus = searchParams.get('status') || '';
 
   const [status, setStatus] = useState<'loading' | 'success' | 'pending' | 'failed'>('loading');
 
@@ -23,22 +22,14 @@ function DonationSuccessContent() {
         return;
       }
 
-      // Jika URL mengirimkan status langsung
-      if (transactionStatus === 'success' || transactionStatus === 'paid') {
-        setStatus('success');
-        return;
-      } else if (transactionStatus === 'pending') {
-        setStatus('pending');
-        return;
-      }
 
       try {
         // Cek status real-time ke backend Anda
-        const res = await fetch(`/api/donation/status?orderId=${orderId}`, { cache: 'no-store' });
+        const res = await fetch(`/api/donation/status?orderId=${encodeURIComponent(orderId)}`, { cache: 'no-store' });
         const json = await res.json();
 
         if (json.success && json.transaction) {
-          if (['success', 'paid', 'settlement'].includes(json.transaction.status)) {
+          if (json.transaction.paymentVerified === true && ['success', 'paid', 'settlement', 'settled'].includes(json.transaction.status)) {
             setStatus('success');
           } else {
             setStatus('pending');
@@ -53,7 +44,7 @@ function DonationSuccessContent() {
     }
 
     verifyTransaction();
-  }, [orderId, transactionStatus]);
+  }, [orderId]);
 
   if (status === 'loading') {
     return (

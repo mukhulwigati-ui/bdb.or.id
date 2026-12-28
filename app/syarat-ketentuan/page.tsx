@@ -1,3 +1,4 @@
+import {publicMetadata} from '@/lib/site-seo';
 // app/syarat-ketentuan/page.tsx
 import React from 'react';
 import type { Metadata } from 'next';
@@ -5,9 +6,10 @@ import Link from 'next/link';
 
 // 🚀 OPTIMASI SEO MASTER
 export const metadata: Metadata = {
-  title: 'Syarat & Ketentuan | islami.or.id',
-  description: 'Syarat dan ketentuan resmi penggunaan platform layanan digital islami.or.id. Pelajari panduan hak, kewajiban pengguna, dan mekanisme operasional.',
-  keywords: ['syarat ketentuan islami.or.id', 'regulasi online', 'kebijakan', 'panduan'],
+  ...publicMetadata('/syarat-ketentuan','Syarat dan Ketentuan','Syarat penggunaan platform digital Balai Dakwah Banjarnegara.'),
+  title: 'Syarat & Ketentuan | bdb.or.id',
+  description: 'Syarat dan ketentuan resmi penggunaan platform layanan digital bdb.or.id. Pelajari panduan hak, kewajiban pengguna, dan mekanisme operasional.',
+  keywords: ['syarat ketentuan bdb.or.id', 'regulasi online', 'kebijakan', 'panduan'],
   alternates: {
     canonical: '/syarat-ketentuan',
   },
@@ -35,7 +37,7 @@ export default function SyaratKetentuanPage() {
         {/* ISI KONTEN HUKUM / REGULASI (Ukuran font diperbesar agar nyaman dibaca) */}
         <div className="text-slate-800 text-sm sm:text-base leading-relaxed space-y-5 text-left">
           <p>
-            Selamat datang di platform digital resmi <strong>islami.or.id</strong>. Sebelum Anda melanjutkan proses penggunaan layanan, mohon luangkan waktu sejenak untuk membaca dan memahami seluruh Syarat & Ketentuan yang berlaku di bawah ini.
+            Selamat datang di platform digital resmi <strong>bdb.or.id</strong>. Sebelum Anda melanjutkan proses penggunaan layanan, mohon luangkan waktu sejenak untuk membaca dan memahami seluruh Syarat & Ketentuan yang berlaku di bawah ini.
           </p>
           <p>
             Dengan mengakses, menggunakan, atau melakukan interaksi di dalam platform ini, Anda dianggap telah membaca, memahami, dan menyetujui untuk mengikatkan diri pada seluruh aturan regulasi yang ditetapkan oleh pengelola.
@@ -74,7 +76,7 @@ export default function SyaratKetentuanPage() {
                 <span className="text-sky-600">03.</span> Pengelolaan & Kebijakan Platform
               </h2>
               <p className="text-xs sm:text-sm text-slate-600 pl-4 leading-relaxed">
-                Pengelola islami.or.id memiliki hak penuh dalam mengelola, mengatur, serta mengoptimalkan jalannya program maupun fitur layanan berdasarkan prinsip prioritas kemaslahatan, akuntabilitas, dan manajemen operasional yang transparan.
+                Pengelola bdb.or.id memiliki hak penuh dalam mengelola, mengatur, serta mengoptimalkan jalannya program maupun fitur layanan berdasarkan prinsip prioritas kemaslahatan, akuntabilitas, dan manajemen operasional yang transparan.
               </p>
             </div>
 

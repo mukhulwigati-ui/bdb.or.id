@@ -1,3 +1,4 @@
+import {publicMetadata} from '@/lib/site-seo';
 // app/tentang-kami/page.tsx
 import React from 'react';
 import type { Metadata } from 'next';
@@ -5,6 +6,7 @@ import Link from 'next/link';
 
 // 🚀 OPTIMASI SEO HALAMAN TENTANG KAMI
 export const metadata: Metadata = {
+  ...publicMetadata('/tentang-kami','Tentang Kami','Kenali Balai Dakwah Banjarnegara dan program kebaikan kami.'),
   title: 'Tentang Kami | Profil Lembaga Resmi Balai Dakwah Banjarnegara',
   description: 'Mengenal lebih dekat Balai Dakwah Banjarnegara (bdb.or.id), lembaga sosial kemanusiaan dan keagamaan yang berkhidmat untuk kemaslahatan ummat, pendidikan quran, serta pemberdayaan dhuafa.',
   keywords: ['profil balai dakwah banjarnegara', 'tentang bdb', 'bdb.or.id', 'lembaga sosial amanah', 'sedekah online'],

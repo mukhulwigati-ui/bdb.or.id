@@ -10,7 +10,7 @@ import Footer from '@/components/Footer';
 
 // 🚀 MASTER METADATA & OPEN GRAPH UNTUK SOSIAL MEDIA SHARING
 export const metadata: Metadata = {
-  metadataBase: new URL('https://bdb.or.id'),
+  metadataBase: new URL('https://www.bdb.or.id'),
   title: 'bdb.or.id | Balai Dakwah Banjarnegara - Platform Sedekah, Zakat, dan Wakaf Terpercaya',
   description: 'Salurkan sedekah, infak, zakat, dan wakaf terbaik Anda melalui program terpercaya di bdb.or.id.',
   applicationName: 'Balai Dakwah Banjarnegara',
@@ -26,24 +26,24 @@ export const metadata: Metadata = {
     'sedekah subuh',
     'donasi yatim dhuafa',
   ],
-  authors: [{ name: 'Balai Dakwah Banjarnegara', url: 'https://bdb.or.id' }],
+  authors: [{ name: 'Balai Dakwah Banjarnegara', url: 'https://www.bdb.or.id' }],
   creator: 'Balai Dakwah Banjarnegara',
   publisher: 'Balai Dakwah Banjarnegara',
   alternates: {
-    canonical: 'https://bdb.or.id',
+    canonical: 'https://www.bdb.or.id',
   },
   openGraph: {
     title: 'bdb.or.id | Balai Dakwah Banjarnegara - Platform Sedekah, Zakat, dan Wakaf Terpercaya',
     description: 'Salurkan sedekah, infak, zakat, dan wakaf terbaik Anda melalui program terpercaya di bdb.or.id.',
-    url: 'https://bdb.or.id',
+    url: 'https://www.bdb.or.id',
     siteName: 'Balai Dakwah Banjarnegara',
     locale: 'id_ID',
     type: 'website',
     images: [
       {
-        url: 'https://bdb.or.id/images/banner.png',
-        width: 1200,
-        height: 630,
+        url: 'https://www.bdb.or.id/images/banner.png',
+        width: 1672,
+        height: 941,
         alt: 'bdb.or.id - Balai Dakwah Banjarnegara - Platform Kebaikan',
         type: 'image/png',
       },
@@ -53,9 +53,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'bdb.or.id | Balai Dakwah Banjarnegara - Platform Sedekah, Zakat, dan Wakaf Terpercaya',
     description: 'Salurkan sedekah, infak, zakat, dan wakaf terbaik Anda melalui program terpercaya di bdb.or.id.',
-    images: ['https://bdb.or.id/images/banner.png'],
-    creator: '@balaidakwah',
-    site: '@balaidakwah',
+    images: ['https://www.bdb.or.id/images/banner.png'],
   },
   robots: {
     index: true,
@@ -108,7 +106,7 @@ export default async function HomePage() {
       ).catch(() => []),
 
       serverClient.fetch(
-        `*[_type == "program" && sectionType == "mendesak"] | order(_createdAt desc)[0...5] {
+        `*[_type == "program" && active != false && defined(slug.current) && sectionType == "mendesak"] | order(_createdAt desc)[0...5] {
           "id": _id,
           "title": title,
           "slug": slug.current,
@@ -116,32 +114,31 @@ export default async function HomePage() {
           "collectedAmount": coalesce(collectedAmount, collectedRaw, 0),
           "targetAmount": coalesce(targetAmount, 50000000),
           "daysLeft": daysLeft,
-          "donors": donors
+          "donorsCount": coalesce(donorsCount,count(donors),0)
         }`
       ).catch(() => []),
 
       serverClient.fetch(
-        `*[_type == "program" && sectionType == "unggulan"] | order(_createdAt desc)[0...5] {
+        `*[_type == "program" && active != false && defined(slug.current) && sectionType == "unggulan"] | order(_createdAt desc)[0...5] {
           "id": _id,
           "title": title,
           "slug": slug.current,
           "image": image.asset->url,
           "collectedAmount": coalesce(collectedAmount, collectedRaw, 0),
           "targetAmount": coalesce(targetAmount, 50000000),
-          "donors": donors
+          "donorsCount": coalesce(donorsCount,count(donors),0)
         }`
       ).catch(() => []),
 
       serverClient.fetch(
-        `*[_type == "program" && (sectionType == "pilihan" || !defined(sectionType))] | order(_createdAt desc)[0...5] {
+        `*[_type == "program" && active != false && defined(slug.current) && (sectionType == "pilihan" || !defined(sectionType))] | order(_createdAt desc)[0...5] {
           "id": _id,
           "title": title,
           "slug": slug.current,
           "image": image.asset->url,
           "collectedAmount": coalesce(collectedAmount, collectedRaw, 0),
           "targetAmount": coalesce(targetAmount, 50000000),
-          "donorsCount": count(donors),
-          "donors": donors
+          "donorsCount": coalesce(donorsCount,count(donors),0)
         }`
       ).catch(() => [])
     ]);
@@ -170,6 +167,13 @@ export default async function HomePage() {
     <main className="min-h-screen bg-gray-50 flex flex-col items-center justify-start w-full overflow-x-hidden pb-24">
       <div className="w-full max-w-md mx-auto px-3 py-4 space-y-4">
         
+        <header className="bg-white border border-slate-200 p-4 space-y-2 text-center">
+          <h1 className="text-lg font-bold text-slate-900">Balai Dakwah Banjarnegara</h1>
+          <p className="text-sm text-slate-600">Temukan program sedekah, infak, zakat, dan wakaf dari Balai Dakwah Banjarnegara.</p>
+          <nav aria-label="Jelajahi BDB" className="flex flex-wrap justify-center gap-3 text-xs font-semibold text-sky-800">
+            <a href="/program">Program kebaikan</a><a href="/kalkulator">Kalkulator zakat</a><a href="/blog">Berita dan artikel</a><a href="/tentang-kami">Tentang kami</a>
+          </nav>
+        </header>
         {/* Pass data banners dari server component langsung ke Hero */}
         <Hero initialBanners={heroBanners} />
         

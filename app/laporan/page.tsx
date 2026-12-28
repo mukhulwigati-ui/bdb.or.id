@@ -8,7 +8,7 @@ import { createClient } from '@sanity/client';
 // ============================================================================
 
 const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL || 'https://www.bdb.or.id'
+  'https://www.bdb.or.id'
 ).replace(/\/+$/, '');
 
 const sanityClient = createClient({

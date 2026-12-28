@@ -54,10 +54,10 @@ function SearchResultsContent() {
         {!loading && results.length > 0 ? (
           <div className="space-y-3.5">
             {results.map((item) => {
-              const targetUrl = item.type === 'news' ? `/news/${item.slug}` : `/campaign/${item.slug}`;
+              const targetUrl = item.type === 'news' ? `/blog/${item.slug}` : `/campaign/${item.slug}`;
               const displayUrl = item.type === 'news' 
-                ? `islami.or.id › news › ${item.slug}` 
-                : `islami.or.id › campaign › ${item.slug}`;
+                ? `bdb.or.id › blog › ${item.slug}` 
+                : `bdb.or.id › campaign › ${item.slug}`;
 
               return (
                 <div key={item.id} className="group flex flex-col space-y-1.5 text-left bg-white p-4 rounded-2xl border border-gray-200/90 shadow-sm transition hover:shadow-md">
@@ -78,8 +78,8 @@ function SearchResultsContent() {
                   {/* Deskripsi Snippet */}
                   <p className="text-xs text-gray-600 leading-relaxed font-normal line-clamp-2">
                     {item.type === 'news' 
-                      ? `Kabar dan laporan penyaluran berkala dari islami.or.id mengenai update program ${item.title}. Simak selengkapnya...`
-                      : `Program kebaikan islami.or.id untuk kategori ${item.category || 'Inspirasi'}. Salurkan infak terbaik Anda secara amanah via QRIS...`
+                      ? `Kabar dan laporan penyaluran berkala dari bdb.or.id mengenai update program ${item.title}. Simak selengkapnya...`
+                      : `Program kebaikan bdb.or.id untuk kategori ${item.category || 'Inspirasi'}. Salurkan infak terbaik Anda secara amanah via QRIS...`
                     }
                   </p>
 
@@ -93,7 +93,7 @@ function SearchResultsContent() {
         {!loading && results.length === 0 && queryParam.trim() !== '' && (
           <div className="bg-white border border-gray-200/90 rounded-2xl p-5 space-y-3 text-left shadow-sm">
             <p className="text-xs sm:text-sm text-gray-800 leading-relaxed">
-              Penelusuran untuk <strong className="font-bold">{queryParam}</strong> tidak ditemukan pada sistem islami.or.id.
+              Penelusuran untuk <strong className="font-bold">{queryParam}</strong> tidak ditemukan pada sistem bdb.or.id.
             </p>
             <ul className="list-disc pl-4 text-xs text-gray-600 space-y-1 font-normal">
               <li>Pastikan ejaan kata kunci sudah benar.</li>

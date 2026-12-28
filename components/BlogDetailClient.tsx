@@ -260,6 +260,7 @@ const portableTextComponents = {
 
 interface BlogDetailClientProps {
   slug: string;
+  initialData?: any;
 }
 
 // ============================================================================
@@ -316,10 +317,10 @@ function formatArticleDate(
 // ============================================================================
 
 export default function BlogDetailClient({
-  slug,
+  slug, initialData,
 }: BlogDetailClientProps) {
-  const [data, setData] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
+  const [data, setData] = useState<any>(initialData ?? null);
+  const [loading, setLoading] = useState(!initialData);
   const [error, setError] = useState(false);
   const [copied, setCopied] = useState(false);
 
@@ -334,7 +335,7 @@ export default function BlogDetailClient({
 
     async function loadArticle() {
       try {
-        setLoading(true);
+        if(!initialData) setLoading(true);
         setError(false);
 
         const response = await fetch(
@@ -366,8 +367,7 @@ export default function BlogDetailClient({
         ) {
           setData(json.data);
         } else {
-          setData(null);
-          setError(true);
+          if(!initialData){setData(null);setError(true);}
         }
       } catch (err: any) {
         if (err?.name === 'AbortError') {
@@ -379,8 +379,7 @@ export default function BlogDetailClient({
           err
         );
 
-        setData(null);
-        setError(true);
+        if(!initialData){setData(null);setError(true);}
       } finally {
         if (!controller.signal.aborted) {
           setLoading(false);
@@ -553,7 +552,7 @@ export default function BlogDetailClient({
     typeof article?.imageUrl === 'string' &&
     article.imageUrl.trim()
       ? article.imageUrl
-      : '/images/placeholder.jpg';
+      : '/images/banner.png';
 
   const imageAlt = renderSafeString(
     article?.alt,
