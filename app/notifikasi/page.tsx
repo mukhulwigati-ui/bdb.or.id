@@ -146,7 +146,7 @@ export default function NotifikasiPage() {
 
         <div className="bg-sky-50 border border-sky-100 p-3.5 rounded-xl text-center space-y-2">
           <p className="text-[10px] text-sky-800 font-medium leading-relaxed">
-            Semua aktivitas dan informasi penting terkait akun Anda tercatat secara aman dan transparan di sistem yaibadurrohman.or.id.
+            Semua aktivitas dan informasi penting terkait akun Anda tercatat secara aman dan transparan di sistem bdb.or.id.
           </p>
           <Link
             href="/"

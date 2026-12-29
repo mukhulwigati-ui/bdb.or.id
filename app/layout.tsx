@@ -142,13 +142,7 @@ export const metadata: Metadata = {
   // CANONICAL
   // ==========================================================
 
-  alternates: {
-    canonical: `${SITE_URL}/`,
 
-    languages: {
-      "id-ID": `${SITE_URL}/`,
-    },
-  },
 
   // ==========================================================
   // OPEN GRAPH
@@ -183,10 +177,10 @@ export const metadata: Metadata = {
           HOME_OG_IMAGE,
 
         width:
-          1200,
+          1672,
 
         height:
-          630,
+          941,
 
         type:
           "image/png",
@@ -273,8 +267,7 @@ export default function RootLayout({
     url:
       `${SITE_URL}/`,
 
-    // Untuk logo organisasi sebaiknya nanti gunakan
-    // file logo asli, bukan banner.
+    logo: `${SITE_URL}/images/logo-bdb.png`,
     image:
       `${SITE_URL}/images/banner.png`,
 

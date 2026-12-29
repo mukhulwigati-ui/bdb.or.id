@@ -1089,7 +1089,7 @@ export default function Campaign({
             eyebrow="Butuh Dukungan Segera"
             title="Penggalangan Dana Mendesak"
             description="Bantu program yang membutuhkan dukungan segera agar manfaat dapat tersalurkan lebih cepat."
-            href="/campaign/mendesak"
+            href="/program?section=mendesak"
           />
 
           <div
@@ -1132,7 +1132,7 @@ export default function Campaign({
             eyebrow="Rekomendasi Program"
             title="Program Unggulan"
             description="Pilih program yang berarti bagi Anda dan Mereka"
-            href="/campaign/unggulan"
+            href="/program?section=unggulan"
           />
 
           {/* SELALU 2 KOLOM, TERMASUK MOBILE */}
@@ -1177,7 +1177,7 @@ export default function Campaign({
             eyebrow="Pilihan Kebaikan"
             title="Program Pilihan"
             description="Temukan program kebaikan lainnya yang dapat menjadi jalan untuk berbagi dan menghadirkan manfaat."
-            href="/campaign/pilihan"
+            href="/program?section=pilihan"
           />
 
           <div

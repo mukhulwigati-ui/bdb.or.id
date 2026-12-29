@@ -12,7 +12,7 @@ const client = createClient({
   dataset: 'production',
   useCdn: false,
   apiVersion: '2024-01-01',
-  token: 'skTkgR8oTccSIXr6lsYEhhShtcblvWtNod41Oq1DSARiIqwBqTEpWqaaO3AFWwLKCch2Z0SviYoIOftVnn6S37ypRTvvCPmHtC9fELz2EbMnlh0Vt70al8UZZHWE6y8VvsqRA2GUYo7uhz9WhdFWkG4BPwTbwotrE3KfB3MZthvBbIo6QxrK',
+  token: process.env.SANITY_API_TOKEN,
 });
 
 // ===================================================================
@@ -212,7 +212,7 @@ Semoga sedekah yang ditunaikan menjadi penggugur dosa, pembuka pintu rezeki, dan
 
 ----------------------------
 *Yayasan Islam Ibadurrohman Cilacap*
-_Salurkan kepedulian Anda secara amanah & transparan di yaibadurrohman.or.id_`;
+_Salurkan kepedulian Anda secara amanah & transparan di bdb.or.id_`;
 
       try {
         await fetch('https://api.fonnte.com/send', {

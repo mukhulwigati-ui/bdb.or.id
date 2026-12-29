@@ -19,11 +19,11 @@ export async function GET(
 
     // 🚀 QUERY GROQ LENGKAP DIPERTAHANKAN STRUKTUR DEREFERENCE-NYA
     const query = `{
-      "article": *[_type == "news" && lower(slug.current) == lower($slug)][0] {
+      "article": *[_type in ["news","post","article"] && lower(slug.current) == lower($slug)][0] {
         "id": _id,
         title,
         "slug": slug.current,
-        "imageUrl": image.asset->url,
+        "imageUrl": coalesce(mainImage.asset->url,image.asset->url,banner.asset->url),
         "caption": image.caption,
         "alt": image.alt,
         publishedAt,
@@ -42,11 +42,11 @@ export async function GET(
           }
         }
       },
-      "allNews": *[_type == "news"] | order(publishedAt desc)[0..5] {
+      "allNews": *[_type in ["news","post","article"]] | order(publishedAt desc)[0..5] {
         "id": _id,
         title,
         "slug": slug.current,
-        "imageUrl": image.asset->url,
+        "imageUrl": coalesce(mainImage.asset->url,image.asset->url,banner.asset->url),
         publishedAt,
         category
       },

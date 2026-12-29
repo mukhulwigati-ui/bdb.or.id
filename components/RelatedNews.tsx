@@ -79,7 +79,7 @@ export default function RelatedNews({ currentSlug, category, allNews }: RelatedN
               {/* Thumbnail Image - Diubah menjadi rounded-none agar sudut tajam */}
               <div className="rounded-none overflow-hidden bg-gray-100 aspect-[16/10] w-full border border-gray-100 shadow-sm relative">
                 <img 
-                  src={post.imageUrl || '/images/placeholder.jpg'} 
+                  src={post.imageUrl || '/images/banner.png'} 
                   alt={typeof post.title === 'string' ? post.title : 'Wasilah News'} 
                   className="w-full h-full object-cover rounded-none transition-transform duration-500 group-hover:scale-105"
                 />

@@ -2,6 +2,7 @@
 
 import type { NextConfig } from 'next';
 import withPWA from '@ducanh2912/next-pwa';
+import { PRIVATE_PATHS } from './lib/site-seo';
 
 // ============================================================
 // CSP
@@ -144,8 +145,21 @@ const nextConfig: NextConfig = {
   // GLOBAL SECURITY HEADERS
   // ==========================================================
 
+  async redirects() {
+    return [
+      {source:'/zakat',destination:'/kalkulator',permanent:true},
+      {source:'/news',destination:'/blog',permanent:true},
+      {source:'/news/:slug',destination:'/blog/:slug',permanent:true},
+      ...['mendesak','unggulan','pilihan'].map(section=>({source:`/campaign/${section}`,destination:`/program?section=${section}`,permanent:true})),
+      {source:'/campaign/zakat-maal-dan-penghasilan',destination:'/kalkulator',permanent:true},
+      {source:'/images/placeholder.jpg',destination:'/images/banner.png',permanent:true},
+      {source:'/images/og-default.jpg',destination:'/images/banner.png',permanent:true},
+      {source:'/og-image.jpg',destination:'/images/banner.png',permanent:true},
+    ];
+  },
   async headers() {
     return [
+      ...[...PRIVATE_PATHS,'/search'].map(path=>({source:`${path}/:path*`,headers:[{key:'X-Robots-Tag',value:'noindex, nofollow'}]})),
       {
         source: '/:path*',
 

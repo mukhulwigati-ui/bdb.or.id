@@ -1,3 +1,4 @@
+import {publicMetadata} from '@/lib/site-seo';
 // app/refund-policy/page.tsx
 import React from 'react';
 import type { Metadata } from 'next';
@@ -5,9 +6,10 @@ import Link from 'next/link';
 
 // 🚀 OPTIMASI SEO MASTER
 export const metadata: Metadata = {
-  title: 'Kebijakan Pengembalian Dana (Refund) | islami.or.id',
-  description: 'Pelajari kebijakan dan ketentuan pengembalian dana (refund) untuk transaksi donasi, infak, zakat, atau layanan sosial di platform islami.or.id.',
-  keywords: ['kebijakan refund islami.or.id', 'pengembalian dana donasi', 'syarat refund', 'bantuan transaksi'],
+  ...publicMetadata('/refund-policy','Kebijakan Pengembalian Dana','Informasi kebijakan pengembalian dana Balai Dakwah Banjarnegara.'),
+  title: 'Kebijakan Pengembalian Dana (Refund) | bdb.or.id',
+  description: 'Pelajari kebijakan dan ketentuan pengembalian dana (refund) untuk transaksi donasi, infak, zakat, atau layanan sosial di platform bdb.or.id.',
+  keywords: ['kebijakan refund bdb.or.id', 'pengembalian dana donasi', 'syarat refund', 'bantuan transaksi'],
   alternates: {
     canonical: '/refund-policy',
   },
@@ -35,7 +37,7 @@ export default function RefundPolicyPage() {
         {/* ISI KONTEN KEBIJAKAN REFUND */}
         <div className="text-slate-700 text-xs leading-relaxed space-y-3.5 text-left">
           <p>
-            Terima kasih telah berpartisipasi dan menyalurkan kebaikan melalui platform digital resmi <strong>islami.or.id</strong>. Kami menjunjung tinggi prinsip transparansi, amanah, dan akuntabilitas dalam setiap pengelolaan dana sosial.
+            Terima kasih telah berpartisipasi dan menyalurkan kebaikan melalui platform digital resmi <strong>bdb.or.id</strong>. Kami menjunjung tinggi prinsip transparansi, amanah, dan akuntabilitas dalam setiap pengelolaan dana sosial.
           </p>
           <p>
             Mengingat sifat transaksi yang berupa donasi, infak, zakat, maupun wakaf, berikut adalah ketentuan umum terkait kebijakan pengembalian dana (refund) yang berlaku di platform kami:

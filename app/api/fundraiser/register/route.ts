@@ -60,11 +60,11 @@ export async function POST(request: Request) {
 
       if (fonnteToken) {
         const messageText = 
-          `*Pendaftaran Fundraiser yaibadurrohman.or.id Berhasil!* 🎉\n\n` +
+          `*Pendaftaran Fundraiser bdb.or.id Berhasil!* 🎉\n\n` +
           `Assalamu'alaikum *${name}*,\n\n` +
           `Alhamdulillah, pendaftaran Anda sebagai fundraiser telah resmi *AKTIF*.\n\n` +
           `Yuk, ambil tautan afiliasi unik Anda dan pantau perolehan donasi secara transparan melalui halaman resmi berikut:\n` +
-          `👉 https://www.yaibadurrohman.or.id/fundraiser/stats\n\n` +
+          `👉 https://www.bdb.or.id/referral\n\n` +
           `Cukup masukkan nomor WhatsApp Anda (*${formattedPhone}*) pada halaman tersebut untuk memunculkan link dan melihat riwayat donatur.\n\n` +
           `Jazakumullah Khairan Katsiran atas kontribusi terbaik Anda! 🙏`;
 

@@ -24,7 +24,7 @@ export async function GET(request: Request) {
 
   try {
     const { searchParams } = new URL(request.url);
-    const q = searchParams.get('q') || '';
+    const q = (searchParams.get('q') || '').trim().slice(0,100); 
 
     if (!q.trim()) {
       return NextResponse.json({ success: true, data: [] });
@@ -35,19 +35,19 @@ export async function GET(request: Request) {
     // ===================================================================
     // Karena 'program' menggunakan type string biasa, sedangkan 'news' kemungkinan mereferensikan dokumen kategori,
     // kita gunakan fungsi select() atau pengondisian agar tipe datanya tidak bentrok/null.
-    const query = `*[(_type == "news" || _type == "program") && title match $keyword] {
+    const query = `*[((_type in ["news","post","article"]) || (_type in ["program","campaign"] && active != false)) && defined(slug.current) && title match $keyword] {
       "id": _id,
-      "type": _type,
+      "type": select(_type in ["news","post","article"] => "news", "program"),
       "slug": slug.current,
       title,
       "category": select(
-        _type == "program" => category,
-        _type == "news" => category->title,
+        _type in ["program","campaign"] => category,
+        _type in ["news","post","article"] => coalesce(category->title,category),
         null
       ),
       publishedAt,
       _createdAt
-    }`;
+    } | order(_createdAt desc)[0...50]`;
 
     const results = await sanityClient.fetch(query, { keyword: `*${q}*` });
     return NextResponse.json({ success: true, data: results });

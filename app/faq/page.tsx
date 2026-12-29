@@ -1,3 +1,4 @@
+import {publicMetadata} from '@/lib/site-seo';
 // app/faq/page.tsx
 import React from 'react';
 import type { Metadata } from 'next';
@@ -5,6 +6,7 @@ import Link from 'next/link';
 
 // 🚀 MASTER SEO METADATA
 export const metadata: Metadata = {
+  ...publicMetadata('/faq','Pertanyaan Umum','Jawaban pertanyaan umum mengenai program dan layanan BDB.'),
   title: 'FAQ / Pertanyaan Umum | bdb.or.id',
   description: 'Temukan jawaban atas pertanyaan seputar cara berdonasi, pembayaran QRIS, penyaluran zakat, infak, dan sedekah online di bdb.or.id (Balai Dakwah Banjarnegara).',
   keywords: ['faq bdb', 'balai dakwah banjarnegara', 'cara sedekah online', 'pertanyaan seputar zakat', 'bantuan donasi'],

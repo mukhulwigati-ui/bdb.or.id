@@ -492,7 +492,7 @@ export async function GET() {
 
           image:
             program.image ||
-            '/images/placeholder.jpg',
+            '/images/banner.png',
 
           collected:
             `Rp ${rawAmount.toLocaleString(
@@ -521,7 +521,7 @@ export async function GET() {
             null,
 
           donors:
-            combinedDonors,
+            combinedDonors.map((donor:any)=>({name:donor.name,amount:donor.amount,date:donor.date})),
 
           donorsCount:
             totalDonorsCount,
