@@ -2,21 +2,15 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { publicImage } from '@/lib/public-image';
 
 export default function News() {
   const [newsList, setNewsList] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // 🚀 Dynamic Fetch dengan proteksi cache agar data berita Sanity selalu up-to-date
-    fetch('/api/news?v=' + Date.now(), {
-      cache: 'no-store',
-      headers: {
-        'Cache-Control': 'no-cache, no-store, must-revalidate',
-        Pragma: 'no-cache',
-        Accept: 'application/json',
-      },
-    })
+    // Public API already defines a short, 60-second cache; do not bypass it.
+    fetch('/api/news', { headers: { Accept: 'application/json' } })
       .then((res) => res.json())
       .then((json) => {
         if (json.success && Array.isArray(json.data)) {
@@ -71,7 +65,9 @@ export default function News() {
               {/* Gambar Thumbnail Kiri */}
               <div className="relative w-28 sm:w-32 aspect-[16/10] rounded-none overflow-hidden shrink-0 bg-gray-100">
                 <img
-                  src={news.image || '/images/banner.png'}
+                  {...publicImage(news.image, [128, 256, 384], '(max-width: 640px) 112px, 128px')}
+                  loading="lazy"
+                  decoding="async"
                   alt={news.title}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                 />

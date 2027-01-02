@@ -1,9 +1,8 @@
 // components/Campaign.tsx
 
-'use client';
-
 import React from 'react';
 import Link from 'next/link';
+import { publicImage } from '@/lib/public-image';
 
 import {
   ArrowRight,
@@ -133,20 +132,6 @@ function formatRupiah(
   return value.toLocaleString(
     'id-ID'
   );
-}
-
-function getImage(
-  image?: string
-): string {
-  if (
-    typeof image ===
-      'string' &&
-    image.trim()
-  ) {
-    return image;
-  }
-
-  return '/images/banner.png';
 }
 
 // ============================================================
@@ -321,10 +306,10 @@ function GeneralCampaignCard({
         "
       >
         <img
-          src={getImage(
-            item.image
-          )}
+          {...publicImage(item.image, [128, 256, 384], '112px')}
           alt={item.title}
+          decoding="async"
+          loading="lazy"
           className="
             h-full
             w-full
@@ -464,10 +449,10 @@ function UrgentCampaignCard({
         "
       >
         <img
-          src={getImage(
-            item.image
-          )}
+          {...publicImage(item.image, [160, 320, 480], '(max-width: 448px) calc(50vw - 48px), 170px')}
           alt={item.title}
+          decoding="async"
+          loading="lazy"
           className="
             h-full
             w-full
@@ -646,10 +631,9 @@ function FeaturedCampaignCard({
         "
       >
         <img
-          src={getImage(
-            item.image
-          )}
+          {...publicImage(item.image, [160, 320, 480], '(max-width: 448px) calc(50vw - 48px), 170px')}
           alt={item.title}
+          decoding="async"
           loading="lazy"
           className="
             h-full
@@ -833,10 +817,10 @@ function CompactCampaignCard({
         "
       >
         <img
-          src={getImage(
-            item.image
-          )}
+          {...publicImage(item.image, [128, 256, 384], '112px')}
           alt={item.title}
+          decoding="async"
+          loading="lazy"
           className="
             h-full
             w-full

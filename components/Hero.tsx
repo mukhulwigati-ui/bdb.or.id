@@ -3,7 +3,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
+import { publicImage } from '@/lib/public-image';
 import { useRouter } from 'next/navigation';
 import { X, UserPlus, ShieldCheck, ArrowRight, Sparkles } from 'lucide-react';
 import { createBrowserClient } from '@supabase/ssr';
@@ -54,17 +54,17 @@ export default function Hero({ initialBanners = [] }: HeroProps) {
   );
 
   const allCategories = [
-    { name: 'Zakat', icon: '/images/zakat.jpg', href: '/kalkulator', glowing: true },
-    { name: 'Infaq', icon: '/images/infaq.jpg', href: '/program?cat=infak', glowing: false },
-    { name: 'Sedekah Subuh', icon: '/images/sedekah-subuh.jpg', href: '/campaign/sedekah-subuh', glowing: false },
-    { name: 'Bencana', icon: '/images/bencana.webp', href: '/program?cat=bencana', glowing: false },
-    { name: 'Fidyah', icon: '/images/fidyah.jpg', href: '/program?cat=fidyah', glowing: true },
-    { name: 'Wakaf', icon: '/images/wakaf.jpg', href: '/program?cat=wakaf', glowing: false },
-    { name: 'ORTA', icon: '/images/orta.png', href: '/program?cat=pendidikan', glowing: false },
-    { name: 'Sedekah Jumat', icon: '/images/sedekah-jumat.png', href: '/program?cat=sedekah-jumat', glowing: false },
-    { name: 'Kifarat', icon: '/images/kifarat.jpeg', href: '/program?cat=kifarat', glowing: false },
-    { name: 'Donasi Dari Bunga Bank', icon: '/images/bunga.jpg', href: '/program?cat=bunga-bank', glowing: false },
-    { name: 'Gabung Member', icon: '/images/fundraiser.png', href: '#', isAuthBtn: true, glowing: false },
+    { name: 'Zakat', icon: '/images/perf-v1/icon-zakat.webp', href: '/kalkulator', glowing: true },
+    { name: 'Infaq', icon: '/images/perf-v1/icon-infaq.webp', href: '/program?cat=infak', glowing: false },
+    { name: 'Sedekah Subuh', icon: '/images/perf-v1/icon-sedekah-subuh.webp', href: '/campaign/sedekah-subuh', glowing: false },
+    { name: 'Bencana', icon: '/images/perf-v1/icon-bencana.webp', href: '/program?cat=bencana', glowing: false },
+    { name: 'Fidyah', icon: '/images/perf-v1/icon-fidyah.webp', href: '/program?cat=fidyah', glowing: true },
+    { name: 'Wakaf', icon: '/images/perf-v1/icon-wakaf.webp', href: '/program?cat=wakaf', glowing: false },
+    { name: 'ORTA', icon: '/images/perf-v1/icon-orta.webp', href: '/program?cat=pendidikan', glowing: false },
+    { name: 'Sedekah Jumat', icon: '/images/perf-v1/icon-sedekah-jumat.webp', href: '/program?cat=sedekah-jumat', glowing: false },
+    { name: 'Kifarat', icon: '/images/perf-v1/icon-kifarat.webp', href: '/program?cat=kifarat', glowing: false },
+    { name: 'Donasi Dari Bunga Bank', icon: '/images/perf-v1/icon-bunga.webp', href: '/program?cat=bunga-bank', glowing: false },
+    { name: 'Gabung Member', icon: '/images/perf-v1/icon-fundraiser.webp', href: '#', isAuthBtn: true, glowing: false },
   ];
 
   const displayedCategories = isExpanded ? allCategories : allCategories.slice(0, 7);
@@ -117,12 +117,13 @@ export default function Hero({ initialBanners = [] }: HeroProps) {
                 }`}
               >
                 <Link href={banner.linkUrl || '#'} className="block w-full h-full relative">
-                  <Image
-                    src={banner.imageUrl}
+                  <img
+                    {...publicImage(banner.imageUrl, [320, 640, 960], '(max-width: 448px) calc(100vw - 60px), 390px')}
                     alt={banner.title || 'Hero Banner'}
-                    fill
-                    className="object-cover object-center"
-                    unoptimized
+                    loading={index === 0 ? 'eager' : 'lazy'}
+                    fetchPriority={index === 0 ? 'high' : 'low'}
+                    decoding="async"
+                    className="absolute inset-0 w-full h-full object-cover object-center"
                   />
                 </Link>
               </div>
@@ -164,7 +165,7 @@ export default function Hero({ initialBanners = [] }: HeroProps) {
                   className="group flex flex-col items-center focus:outline-none cursor-pointer"
                 >
                   <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-slate-50 border border-gray-200 shadow-sm flex items-center justify-center overflow-hidden transition-transform group-hover:scale-105 group-active:scale-95 relative">
-                    <Image src={cat.icon} alt={cat.name} width={64} height={64} className="w-full h-full object-cover" />
+                    <img src={cat.icon} alt={cat.name} width={64} height={64} loading="lazy" decoding="async" className="w-full h-full object-cover" />
                   </div>
                   <span className="text-[11px] sm:text-xs font-bold text-gray-700 mt-2 tracking-tight group-hover:text-[#0d5c91] leading-tight">
                     {cat.name}
@@ -180,7 +181,7 @@ export default function Hero({ initialBanners = [] }: HeroProps) {
                     cat.glowing ? 'animate-glow ring-2 ring-sky-400' : ''
                   }`}
                 >
-                  <Image src={cat.icon} alt={cat.name} width={64} height={64} className="w-full h-full object-cover" />
+                  <img src={cat.icon} alt={cat.name} width={64} height={64} loading="lazy" decoding="async" className="w-full h-full object-cover" />
                 </div>
                 <span className="text-[11px] sm:text-xs font-bold text-gray-700 mt-2 tracking-tight group-hover:text-[#0d5c91] leading-tight">
                   {cat.name}

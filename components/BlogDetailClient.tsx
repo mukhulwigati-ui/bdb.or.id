@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { publicImage } from '@/lib/public-image';
 import { PortableText } from '@portabletext/react';
 
 import RelatedNews from '@/components/RelatedNews';
@@ -25,7 +26,7 @@ const portableTextComponents = {
         <div className="my-6 min-w-0 w-full max-w-full space-y-2 overflow-hidden">
           <div className="aspect-[16/9] w-full max-w-full overflow-hidden border border-gray-200 bg-gray-50 rounded-none">
             <img
-              src={value.asset.url}
+              {...publicImage(value.asset.url, [320, 640, 960], '(max-width: 448px) calc(100vw - 48px), 390px')}
               alt={imageAlt}
               loading="lazy"
               decoding="async"
@@ -766,7 +767,7 @@ export default function BlogDetailClient({
               "
             >
               <img
-                src={imageUrl}
+                {...publicImage(imageUrl, [320, 640, 960], '(max-width: 448px) calc(100vw - 48px), 390px')}
                 alt={imageAlt}
                 fetchPriority="high"
                 decoding="async"

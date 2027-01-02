@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { publicImage } from '@/lib/public-image';
 import { Calendar } from 'lucide-react';
 
 interface RelatedNewsProps {
@@ -79,7 +80,8 @@ export default function RelatedNews({ currentSlug, category, allNews }: RelatedN
               {/* Thumbnail Image - Diubah menjadi rounded-none agar sudut tajam */}
               <div className="rounded-none overflow-hidden bg-gray-100 aspect-[16/10] w-full border border-gray-100 shadow-sm relative">
                 <img 
-                  src={post.imageUrl || '/images/banner.png'} 
+                  {...publicImage(post.imageUrl, [320, 640, 960], '(max-width: 448px) calc(100vw - 48px), 390px')}
+                  loading="lazy" decoding="async"
                   alt={typeof post.title === 'string' ? post.title : 'Wasilah News'} 
                   className="w-full h-full object-cover rounded-none transition-transform duration-500 group-hover:scale-105"
                 />

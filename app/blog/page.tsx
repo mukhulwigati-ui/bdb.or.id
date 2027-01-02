@@ -1,3 +1,4 @@
+import { publicImage } from '@/lib/public-image';
 // app/blog/page.tsx
 
 import type { Metadata } from 'next';
@@ -228,7 +229,7 @@ export default async function BlogPage() {
                     "
                   >
                     <img
-                      src={imageUrl}
+                      {...publicImage(imageUrl, [128, 256, 384], '(max-width: 640px) 112px, 128px')}
                       alt={post.title || 'Gambar artikel'}
                       loading="lazy"
                       decoding="async"
