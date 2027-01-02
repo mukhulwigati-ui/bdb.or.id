@@ -3,18 +3,13 @@ import React from 'react';
 import { createClient } from '@sanity/client';
 import Campaign from '@/components/Campaign';
 import { publicMetadata } from '@/lib/site-seo';
+import { publicPublishedReadConfig } from '@/lib/public-published-sanity';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
 // Inisialisasi Sanity Client di level server
-const serverClient = createClient({
-  projectId: process.env.NEXT_PUBLIC_SANITY_PROJECT_ID || 'ks29gg6v',
-  dataset: process.env.NEXT_PUBLIC_SANITY_DATASET || 'production',
-  useCdn: false,
-  apiVersion: '2024-01-01',
-  token: process.env.SANITY_API_TOKEN,
-});
+const serverClient = createClient(publicPublishedReadConfig());
 
 async function getProgramsData() {
   try {

@@ -1,4 +1,5 @@
 import { publicImage } from '@/lib/public-image';
+import { publicPublishedReadConfig } from '@/lib/public-published-sanity';
 // app/blog/page.tsx
 
 import type { Metadata } from 'next';
@@ -19,13 +20,7 @@ const SITE_NAME = 'BDB.OR.ID';
 // 🧠 SANITY CLIENT
 // ===================================================================
 
-const sanityClient = createClient({
-  projectId: process.env.NEXT_PUBLIC_SANITY_PROJECT_ID || 'ks29gg6v',
-  dataset: process.env.NEXT_PUBLIC_SANITY_DATASET || 'production',
-  apiVersion: '2024-01-01',
-  useCdn: false,
-  token: process.env.SANITY_API_TOKEN,
-});
+const sanityClient = createClient(publicPublishedReadConfig());
 
 // ===================================================================
 // 🔍 SEO METADATA HALAMAN BLOG
