@@ -1,25 +1,10 @@
 // app/layout.tsx
 
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
 import LayoutClientWrapper from "@/components/LayoutClientWrapper";
 import BottomNav from "@/components/BottomNav";
 import Script from "next/script";
 import "./globals.css";
-
-// ============================================================
-// FONT
-// ============================================================
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
 
 // ============================================================
 // KONFIGURASI WEBSITE
@@ -292,7 +277,7 @@ export default function RootLayout({
   return (
     <html
       lang="id"
-      className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+      className="antialiased"
     >
       <head>
         {/* ====================================================

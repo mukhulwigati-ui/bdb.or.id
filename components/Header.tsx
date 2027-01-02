@@ -34,7 +34,8 @@ export default function Header() {
           <div className="relative h-8 w-auto flex items-center overflow-hidden">
             <img 
               src="/images/logo-bdb.png" 
-              alt="Logo bdb.or.id" 
+              alt="Logo bdb.or.id"
+              width={218} height={42} decoding="async"
               className="h-full w-auto object-contain" 
             />
           </div>

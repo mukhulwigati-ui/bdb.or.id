@@ -73,25 +73,11 @@ export default function TotalAccumulationWidget() {
   }, []);
 
   // ==========================================================================
-  // LOADING
-  // ==========================================================================
-
-  if (loading) {
-    return (
-      <div className="w-full py-3">
-        <div className="text-center text-xs text-gray-400 font-bold tracking-wider uppercase animate-pulse">
-          MENGAKUMULASIKAN DATA AMANAH...
-        </div>
-      </div>
-    );
-  }
-
-  // ==========================================================================
   // RENDER
   // ==========================================================================
 
   return (
-    <div className="w-full space-y-2">
+    <div className="w-full space-y-2" aria-busy={loading}>
 
       {/* ================================================================== */}
       {/* STATISTIK UTAMA */}
@@ -110,7 +96,9 @@ export default function TotalAccumulationWidget() {
             DANA
           </span>
 
-          {stats.totalCollected > 0 ? (
+          {loading ? (
+            <span className="text-xs sm:text-sm font-extrabold text-emerald-600 tracking-tight leading-snug">…</span>
+          ) : stats.totalCollected > 0 ? (
             <span className="text-xs sm:text-sm font-extrabold text-emerald-600 tracking-tight leading-snug">
               Rp{' '}
               {stats.totalCollected.toLocaleString(
@@ -139,7 +127,9 @@ export default function TotalAccumulationWidget() {
             DONATUR
           </span>
 
-          {stats.totalDonors > 0 ? (
+          {loading ? (
+            <span className="text-xs sm:text-sm font-extrabold text-gray-800 tracking-tight leading-snug">…</span>
+          ) : stats.totalDonors > 0 ? (
             <span className="text-xs sm:text-sm font-extrabold text-gray-800 tracking-tight leading-snug">
               {stats.totalDonors.toLocaleString(
                 'id-ID'
@@ -156,7 +146,7 @@ export default function TotalAccumulationWidget() {
           )}
 
           <span className="text-[10px] text-gray-400 font-medium leading-none">
-            {stats.totalDonors > 0
+            {loading ? 'Memuat' : stats.totalDonors > 0
               ? 'Terverifikasi'
               : 'Kebaikan'}
           </span>
@@ -174,7 +164,7 @@ export default function TotalAccumulationWidget() {
           </span>
 
           <span className="text-xs sm:text-sm font-extrabold text-gray-800 tracking-tight leading-snug">
-            {stats.totalPrograms}{' '}
+            {loading ? '…' : stats.totalPrograms}{' '}
 
             <span className="text-[10px] font-bold text-gray-400 uppercase">
               Aktif
