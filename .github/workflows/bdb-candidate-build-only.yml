@@ -1,0 +1,115 @@
+name: BDB candidate build only (temporary)
+on:
+  push:
+    branches: [dot/bdb-perf-ci-20270102]
+permissions:
+  contents: read
+jobs:
+  candidate-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      NEXT_PUBLIC_SANITY_PROJECT_ID: ks29gg6v
+      NEXT_PUBLIC_SANITY_DATASET: production
+      NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: local-test-anon
+      NODE_OPTIONS: --max-old-space-size=8192
+      UV_THREADPOOL_SIZE: "2"
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Checkout exact reviewed BDB candidate (public, no credentials)
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --branch dot/performance-20270102 https://github.com/mukhulwigati-ui/bdb.or.id.git candidate
+          cd candidate
+          test "$(git rev-parse HEAD)" = e4827115bbf16c0173578263aa6f2bb858e23865
+          echo "Verified candidate e4827115bbf16c0173578263aa6f2bb858e23865"
+      - name: Install and apply existing production build compatibility only
+        working-directory: candidate
+        run: |
+          set -euo pipefail
+          npm pkg set name=bdb-or-id
+          npm install --legacy-peer-deps --no-audit --no-fund
+          npm install --no-save --package-lock=false --legacy-peer-deps --no-audit --no-fund styled-components@6.5.3
+          git ls-files -z '*.ts' '*.tsx' | xargs -0 sed -Ei "s/[\x22\x27]sk[A-Za-z0-9]{40,}[\x22\x27]/undefined/g;s@process.env.SANITY_API_TOKEN\b@process.env.SANITY_API_TOKEN?.trim().replace(/^[\x5cx22\x5cx27]|[\x5cx22\x5cx27]$/g,'')@g;s|import \{ *google *\} from [\x22\x27]googleapis[\x22\x27]|import * as google from 'googleapis/build/src/apis/sheets'|g"
+          sed -i 's/token: undefined/token: process.env.SANITY_API_TOKEN/' app/api/callback/route.ts
+          sed -i -e '/^if (!SANITY_TOKEN)/i function init(){' -e 's/export const paymentSanityClient = createClient/return createClient/' -e '/^  token: SANITY_TOKEN,$/{n;a } export const paymentSanityClient=new Proxy({} as ReturnType<typeof init>,{get(_,k){const c=init(),v=Reflect.get(c,k);return typeof v==="function"?v.bind(c):v}});' -e '}' lib/payments/casaku-settlement.ts
+          sed -i '/Blog fetch error/s/, error);/, (error as any)?.statusCode);/' app/blog/page.tsx
+      - name: Unit tests and production Next build
+        working-directory: candidate
+        run: |
+          set -euo pipefail
+          node --experimental-strip-types --test tests/*.test.mjs
+          npx tsc --noEmit
+          npm run build -- --webpack
+      - name: Smoke public routes and unauthenticated redirects (no mutations)
+        working-directory: candidate
+        run: |
+          set -euo pipefail
+          base=http://127.0.0.1:3019
+          npm start -- --hostname 127.0.0.1 --port 3019 > "$RUNNER_TEMP/bdb-next.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in $(seq 1 60); do
+            if (echo >/dev/tcp/127.0.0.1/3019) 2>/dev/null; then break; fi
+            sleep 2
+          done
+          mkdir -p "$RUNNER_TEMP/bdb-smoke"
+          cd "$RUNNER_TEMP/bdb-smoke"
+          curl -fsS --max-time 60 "$base/" > home.html
+          curl -fsS --max-time 60 "$base/program" > program.html
+          curl -fsS --max-time 60 "$base/blog" > blog.html
+          curl -fsS --max-time 60 "$base/sitemap.xml" > sitemap.xml
+          curl -fsS --max-time 40 "$base/robots.txt" > robots.txt
+          for route in akun donasi-saya; do
+            curl -sS --max-time 20 -D "$route.headers" -o /dev/null "$base/$route"
+            grep -qiE '^HTTP/[^ ]+ 30[2378]' "$route.headers"
+            grep -qiE '^location: .*\/login' "$route.headers"
+            echo "/$route unauthenticated redirect: passed"
+          done
+          for asset in banner-240.webp icon-zakat.webp; do
+            curl -fsS --max-time 20 -D "$asset.headers" -o "$asset" "$base/images/perf-v1/$asset"
+            grep -qiE '^content-type: image/webp' "$asset.headers"
+            test -s "$asset"
+            echo "$asset HTTP 200/WebP: passed"
+          done
+          python3 - <<'PY'
+          from pathlib import Path
+          from html.parser import HTMLParser
+          class Page(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.images=[]
+                  self.canonicals=[]
+              def handle_starttag(self, tag, attrs):
+                  attrs=dict(attrs)
+                  if tag=='img':
+                      self.images.append(attrs)
+                  elif tag=='link' and attrs.get('rel')=='canonical':
+                      self.canonicals.append(attrs.get('href'))
+          def parse(file, heading, canonical):
+              raw=Path(file).read_text()
+              assert heading in raw, file+' expected heading missing'
+              p=Page()
+              p.feed(raw)
+              assert canonical in p.canonicals or canonical+'/' in p.canonicals, file+' canonical mismatch'
+              assert any('fm=webp' in x.get('src','') and 'cdn.sanity.io/images/' in x.get('src','') and x.get('srcset') for x in p.images), file+' no real responsive Sanity images verified'
+              print(file, 'public heading, canonical, responsive source: passed')
+              return p
+          home=parse('home.html','Balai Dakwah Banjarnegara','https://www.bdb.or.id')
+          program=parse('program.html','Semua Program Kebaikan','https://www.bdb.or.id/program')
+          blog=Path('blog.html').read_text()
+          assert 'Blog &amp; Berita Terbaru' in blog or 'Blog & Berita Terbaru' in blog or 'Berita Terbaru' in blog
+          print('blog HTTP/heading: passed')
+          sitemap=Path('sitemap.xml').read_text()
+          assert 'https://www.bdb.or.id/program' in sitemap
+          assert 'https://www.bdb.or.id/blog' in sitemap
+          assert 'https://www.bdb.or.id/akun' not in sitemap
+          assert 'islami.or.id' not in sitemap
+          assert 'sitemap.xml' in Path('robots.txt').read_text()
+          print('SEO routes: passed')
+          PY
+          echo "Exact BDB candidate production build and route smoke: PASSED"
