@@ -1,4 +1,4 @@
-name: BDB candidate build only (temporary)
+name: BDB public lists build only (temporary)
 on:
   push:
     branches: [dot/bdb-perf-ci-20270102]
@@ -23,10 +23,10 @@ jobs:
       - name: Checkout exact reviewed BDB candidate (public, no credentials)
         run: |
           set -euo pipefail
-          git clone --depth 1 --branch dot/performance-20270102 https://github.com/mukhulwigati-ui/bdb.or.id.git candidate
+          git clone --depth 1 --branch dot/public-lists-20270102 https://github.com/mukhulwigati-ui/bdb.or.id.git candidate
           cd candidate
-          test "$(git rev-parse HEAD)" = e4827115bbf16c0173578263aa6f2bb858e23865
-          echo "Verified candidate e4827115bbf16c0173578263aa6f2bb858e23865"
+          test "$(git rev-parse HEAD)" = 7f73b75f170b3d685bea24db26b99c7943f65f43
+          echo "Verified candidate 7f73b75f170b3d685bea24db26b99c7943f65f43"
       - name: Install and apply existing production build compatibility only
         working-directory: candidate
         run: |
@@ -50,7 +50,7 @@ jobs:
         run: |
           set -euo pipefail
           base=http://127.0.0.1:3019
-          npm start -- --hostname 127.0.0.1 --port 3019 > "$RUNNER_TEMP/bdb-next.log" 2>&1 &
+          SANITY_API_TOKEN=synthetic-ci-intentionally-invalid npm start -- --hostname 127.0.0.1 --port 3019 > "$RUNNER_TEMP/bdb-next.log" 2>&1 &
           server=$!
           trap 'kill "$server" 2>/dev/null || true' EXIT
           for i in $(seq 1 60); do
@@ -84,10 +84,16 @@ jobs:
                   super().__init__()
                   self.images=[]
                   self.canonicals=[]
+                  self.links=[]
+                  self.robots=[]
               def handle_starttag(self, tag, attrs):
                   attrs=dict(attrs)
                   if tag=='img':
                       self.images.append(attrs)
+                  elif tag=='a' and attrs.get('href'):
+                      self.links.append(attrs['href'])
+                  elif tag=='meta' and attrs.get('name')=='robots':
+                      self.robots.append(attrs.get('content',''))
                   elif tag=='link' and attrs.get('rel')=='canonical':
                       self.canonicals.append(attrs.get('href'))
           def parse(file, heading, canonical):
@@ -101,9 +107,39 @@ jobs:
               return p
           home=parse('home.html','Balai Dakwah Banjarnegara','https://www.bdb.or.id')
           program=parse('program.html','Semua Program Kebaikan','https://www.bdb.or.id/program')
-          blog=Path('blog.html').read_text()
-          assert 'Blog &amp; Berita Terbaru' in blog or 'Blog & Berita Terbaru' in blog or 'Berita Terbaru' in blog
-          print('blog HTTP/heading: passed')
+          blog=parse('blog.html','Berita Terbaru','https://www.bdb.or.id/blog')
+          import json, subprocess, urllib.parse, re
+          query='{"programs":*[_type in ["program","campaign"] && active != false && defined(slug.current)]{"id":_id,"slug":slug.current,"section":coalesce(sectionType,"pilihan"),title,category},"articles":*[_type in ["news","post","article"] && defined(slug.current)]{"id":_id,"slug":slug.current}}'
+          cms='https://ks29gg6v.api.sanity.io/v2026-08-31/data/query/production?perspective=published&query='+urllib.parse.quote(query)
+          public=json.loads(subprocess.check_output(['curl','-fsS','--max-time','40',cms],text=True))['result']
+          assert all(not x['id'].startswith('drafts.') for rows in public.values() for x in rows)
+          def links_for(p,kind):
+              return {href for href in p.links if re.fullmatch('/'+kind+'/[^/?#]+',href)}
+          expect_program={'/campaign/'+x['slug'] for x in public['programs']}
+          expect_blog={'/blog/'+x['slug'] for x in public['articles']}
+          assert len(expect_program)>0 and len(expect_blog)>0
+          assert links_for(program,'campaign')==expect_program, 'program published rendered cards mismatch'
+          assert links_for(blog,'blog')==expect_blog, 'blog published rendered cards mismatch'
+          print('published cards exact: program',len(expect_program),'blog',len(expect_blog),'draft ids 0')
+          def read_page(path):
+              p=Page()
+              p.feed(subprocess.check_output(['curl','-fsS','--max-time','40','http://127.0.0.1:3019'+path],text=True))
+              return p
+          section=next(x['section'] for x in public['programs'] if x['section'] in ('mendesak','unggulan','pilihan'))
+          filtered=read_page('/program?section='+section)
+          wanted={'/campaign/'+x['slug'] for x in public['programs'] if x['section']==section}
+          assert links_for(filtered,'campaign')==wanted
+          assert 'https://www.bdb.or.id/program' in filtered.canonicals and any('noindex' in r for r in filtered.robots)
+          print('section filter/canonical/noindex: passed')
+          filtered=read_page('/program?cat=zakat')
+          wanted={'/campaign/'+x['slug'] for x in public['programs'] if 'zakat' in str(x.get('title','')).lower() or 'zakat' in (x.get('category','').lower() if isinstance(x.get('category'),str) else '')}
+          assert links_for(filtered,'campaign')==wanted
+          assert 'https://www.bdb.or.id/program' in filtered.canonicals and any('noindex' in r for r in filtered.robots)
+          print('category filter/canonical/noindex: passed')
+          for path in [sorted(expect_program)[0],sorted(expect_blog)[0]]:
+              detail=read_page(path)
+              assert 'https://www.bdb.or.id'+path in detail.canonicals
+          print('campaign and article detail canonical: passed')
           sitemap=Path('sitemap.xml').read_text()
           assert 'https://www.bdb.or.id/program' in sitemap
           assert 'https://www.bdb.or.id/blog' in sitemap
@@ -112,4 +148,4 @@ jobs:
           assert 'sitemap.xml' in Path('robots.txt').read_text()
           print('SEO routes: passed')
           PY
-          echo "Exact BDB candidate production build and route smoke: PASSED"
+          echo "Exact BDB public lists candidate build and route smoke: PASSED"
