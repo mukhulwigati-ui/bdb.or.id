@@ -44,7 +44,7 @@ jobs:
           set -euo pipefail
           node --experimental-strip-types --test tests/*.test.mjs
           npx tsc --noEmit
-          npm run build -- --webpack
+          npm run build
       - name: Smoke public routes and unauthenticated redirects (no mutations)
         working-directory: candidate
         run: |
